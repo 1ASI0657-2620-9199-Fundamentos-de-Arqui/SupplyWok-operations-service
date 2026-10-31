@@ -34,13 +34,13 @@ class InventoryStockEventHandlerTests {
     }
 
     @Test
-    void on_whenCommandServiceThrowsException_logsAndDoesNotRethrow() {
+    void on_whenCommandServiceThrowsException_propagatesFailureForRedelivery() {
         // Arrange
         var event = new SupplyMinimumStockReachedIntegrationEvent(1L, "Soy Sauce", 2, 10);
         doThrow(new RuntimeException("Service down")).when(alertCommandService).handle(any(CreateRestaurantAlertCommand.class));
 
         // Act
-        eventHandler.on(event);
+        org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> eventHandler.on(event));
 
         // Assert
         verify(alertCommandService).handle(any(CreateRestaurantAlertCommand.class));
