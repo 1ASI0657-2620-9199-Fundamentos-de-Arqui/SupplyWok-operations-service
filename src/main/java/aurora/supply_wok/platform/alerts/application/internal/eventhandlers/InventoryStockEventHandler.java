@@ -23,12 +23,8 @@ public class InventoryStockEventHandler {
 
     @EventListener
     public void on(SupplyMinimumStockReachedIntegrationEvent event) {
-        try {
-            var detail = "Supply %s reached minimum stock: %d/%d."
-                    .formatted(event.name(), event.currentStock(), event.minimumStockLevel());
-            alertCommandService.handle(new CreateRestaurantAlertCommand(event.restaurantId(), EAlertSeverity.HIGH, detail, null));
-        } catch (Exception ex) {
-            log.error("Could not create low-stock alert for supply {}", event.supplyId(), ex);
-        }
+        var detail = "Supply %s reached minimum stock: %d/%d."
+                .formatted(event.name(), event.currentStock(), event.minimumStockLevel());
+        alertCommandService.handle(new CreateRestaurantAlertCommand(event.restaurantId(), EAlertSeverity.HIGH, detail, null));
     }
 }

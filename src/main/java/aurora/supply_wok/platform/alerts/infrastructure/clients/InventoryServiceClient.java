@@ -31,6 +31,12 @@ public class InventoryServiceClient {
             String category
     ) {}
 
+    private final io.github.resilience4j.circuitbreaker.CircuitBreaker circuit =
+            io.github.resilience4j.circuitbreaker.CircuitBreaker.of("inventory",
+                    io.github.resilience4j.circuitbreaker.CircuitBreakerConfig.custom()
+                            .slidingWindowSize(5).minimumNumberOfCalls(3)
+                            .waitDurationInOpenState(Duration.ofSeconds(10))
+                            .ignoreExceptions(org.springframework.web.client.HttpClientErrorException.class).build());
     private final RestClient restClient;
     private final String inventoryServiceUrl;
 
@@ -60,9 +66,9 @@ public class InventoryServiceClient {
                 request.header(HttpHeaders.AUTHORIZATION, authHeader);
             }
 
-            List<SupplyItemResponse> supplies = request
+            List<SupplyItemResponse> supplies = circuit.executeSupplier(() -> request
                     .retrieve()
-                    .body(new ParameterizedTypeReference<List<SupplyItemResponse>>() {});
+                    .body(new ParameterizedTypeReference<List<SupplyItemResponse>>() {}));
 
             if (supplies == null || supplies.isEmpty()) {
                 return 0L;
